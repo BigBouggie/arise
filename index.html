@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARISE — Level Up Your Life</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,100..900;1,100..900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ========== XP GAIN NOTIFICATION ========== -->
+<div id="xp-popup" class="xp-popup hidden">
+  <span id="xp-popup-text">+100 XP</span>
+</div>
+
+<!-- ========== LEVEL UP OVERLAY ========== -->
+<div id="levelup-overlay" class="levelup-overlay hidden">
+  <div class="levelup-content">
+    <div class="levelup-rays"></div>
+    <div class="levelup-inner">
+      <p class="levelup-label">LEVEL UP</p>
+      <h1 id="levelup-number" class="levelup-number">12</h1>
+      <p id="levelup-rank" class="levelup-rank">RANG D</p>
+      <button onclick="closeLevelUp()" class="levelup-btn">CONTINUER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SIDEBAR NAV ========== -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">⬡</span>
+    <span class="logo-text">ARISE</span>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-item active" data-section="dashboard" onclick="navigate('dashboard', this)">
+      <span class="nav-icon">◈</span>
+      <span class="nav-label">Dashboard</span>
+    </li>
+    <li class="nav-item" data-section="nutrition" onclick="navigate('nutrition', this)">
+      <span class="nav-icon">◎</span>
+      <span class="nav-label">Nutrition</span>
+    </li>
+    <li class="nav-item" data-section="fitness" onclick="navigate('fitness', this)">
+      <span class="nav-icon">◉</span>
+      <span class="nav-label">Fitness</span>
+    </li>
+    <li class="nav-item" data-section="study" onclick="navigate('study', this)">
+      <span class="nav-icon">◆</span>
+      <span class="nav-label">Étude</span>
+    </li>
+    <li class="nav-item" data-section="quests" onclick="navigate('quests', this)">
+      <span class="nav-icon">◇</span>
+      <span class="nav-label">Quêtes</span>
+    </li>
+    <li class="nav-item" data-section="stats" onclick="navigate('stats', this)">
+      <span class="nav-icon">◌</span>
+      <span class="nav-label">Stats</span>
+    </li>
+  </ul>
+  <div class="sidebar-player">
+    <div class="player-avatar">
+      <span id="sidebar-rank-badge">E</span>
+    </div>
+    <div class="player-info">
+      <span id="sidebar-level" class="player-level">LVL 1</span>
+      <div class="player-xp-mini">
+        <div id="sidebar-xp-bar" class="player-xp-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== MOBILE TOP BAR ========== -->
+<div class="mobile-topbar">
+  <span class="logo-text">⬡ ARISE</span>
+  <div class="mobile-nav-icons">
+    <span onclick="navigate('dashboard', null)" class="mob-icon active" data-section="dashboard">◈</span>
+    <span onclick="navigate('nutrition', null)" class="mob-icon" data-section="nutrition">◎</span>
+    <span onclick="navigate('fitness', null)" class="mob-icon" data-section="fitness">◉</span>
+    <span onclick="navigate('study', null)" class="mob-icon" data-section="study">◆</span>
+    <span onclick="navigate('quests', null)" class="mob-icon" data-section="quests">◇</span>
+    <span onclick="navigate('stats', null)" class="mob-icon" data-section="stats">◌</span>
+  </div>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<main class="main-content">
+
+  <!-- ===== DASHBOARD ===== -->
+  <section id="section-dashboard" class="section active">
+    <div class="section-header">
+      <h2 class="section-title">COMMAND CENTER</h2>
+      <p class="section-sub" id="daily-quote">"La discipline est le pont entre les objectifs et l'accomplissement."</p>
+    </div>
+
+    <!-- Player Card -->
+    <div class="player-card">
+      <div class="player-card-bg"></div>
+      <div class="player-card-content">
+        <div class="player-main">
+          <div class="rank-orb">
+            <div class="rank-orb-inner">
+              <span id="rank-display" class="rank-letter">E</span>
+            </div>
+            <svg class="rank-orb-ring" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" class="ring-bg"/>
+              <circle cx="50" cy="50" r="45" class="ring-fill" id="xp-ring" style="stroke-dasharray:0 283"/>
+            </svg>
+          </div>
+          <div class="player-stats">
+            <div class="stat-row">
+              <span class="stat-label">NIVEAU</span>
+              <span id="level-display" class="stat-value stat-big">1</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">XP TOTALE</span>
+              <span id="total-xp-display" class="stat-value">0 XP</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">RANG</span>
+              <span id="rank-text-display" class="stat-value rank-glow">RANG E</span>
+            </div>
+          </div>
+        </div>
+        <!-- XP Bar -->
+        <div class="xp-bar-section">
+          <div class="xp-bar-labels">
+            <span>XP</span>
+            <span id="xp-fraction">0 / 100</span>
+          </div>
+          <div class="xp-bar-track">
+            <div id="xp-bar-fill" class="xp-bar-fill" style="width:0%">
+              <div class="xp-bar-glow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="quick-grid">
+      <div class="quick-card" id="streak-card">
+        <span class="quick-icon">🔥</span>
+        <span id="streak-display" class="quick-value">0</span>
+        <span class="quick-label">Streak</span>
+      </div>
+      <div class="quick-card">
+        <span class="quick-icon">⚡</span>
+        <span id="day-xp-display" class="quick-value">0</span>
+        <span class="quick-label">XP aujourd'hui</span>
+      </div>
+      <div class="quick-card">
+        <span class="quick-icon">🎯</span>
+        <span id="discipline-score" class="quick-value">0%</span>
+        <span class="quick-label">Discipline</span>
+      </div>
+      <div class="quick-card">
+        <span class="quick-icon">📅</span>
+        <span id="date-display" class="quick-value">—</span>
+        <span class="quick-label">Aujourd'hui</span>
+      </div>
+    </div>
+
+    <!-- Today's Overview -->
+    <div class="overview-grid">
+      <div class="overview-card" onclick="navigate('nutrition', null)">
+        <div class="overview-header">
+          <span class="ov-title">NUTRITION</span>
+          <span class="ov-badge" id="ov-nut-badge">0%</span>
+        </div>
+        <div class="ov-bar-track"><div id="ov-nut-bar" class="ov-bar-fill nut-color" style="width:0%"></div></div>
+        <span class="ov-sub" id="ov-nut-text">0 / 2200 kcal</span>
+      </div>
+      <div class="overview-card" onclick="navigate('fitness', null)">
+        <div class="overview-header">
+          <span class="ov-title">FITNESS</span>
+          <span class="ov-badge" id="ov-fit-badge">0/6</span>
+        </div>
+        <div class="ov-bar-track"><div id="ov-fit-bar" class="ov-bar-fill fit-color" style="width:0%"></div></div>
+        <span class="ov-sub" id="ov-fit-text">Séances cette semaine</span>
+      </div>
+      <div class="overview-card" onclick="navigate('study', null)">
+        <div class="overview-header">
+          <span class="ov-title">ÉTUDE</span>
+          <span class="ov-badge" id="ov-study-badge">0 session</span>
+        </div>
+        <div class="ov-bar-track"><div id="ov-study-bar" class="ov-bar-fill study-color" style="width:0%"></div></div>
+        <span class="ov-sub" id="ov-study-text">0 min étudiées</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NUTRITION ===== -->
+  <section id="section-nutrition" class="section">
+    <div class="section-header">
+      <h2 class="section-title">NUTRITION</h2>
+      <p class="section-sub">Objectif : 2200 kcal · Carburant de champion</p>
+    </div>
+
+    <!-- Macro Circle + Summary -->
+    <div class="nut-top">
+      <div class="calorie-circle-wrap">
+        <svg class="calorie-svg" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="85" class="cal-ring-bg"/>
+          <circle cx="100" cy="100" r="85" class="cal-ring-fill" id="cal-ring" style="stroke-dasharray:0 534"/>
+        </svg>
+        <div class="calorie-inner">
+          <span id="cal-display" class="cal-number">0</span>
+          <span class="cal-unit">kcal</span>
+          <span class="cal-goal">/ 2200</span>
+        </div>
+      </div>
+
+      <div class="macro-cards">
+        <div class="macro-card">
+          <div class="macro-top">
+            <span class="macro-name">Protéines</span>
+            <span id="prot-val" class="macro-val">0g</span>
+          </div>
+          <div class="macro-bar"><div id="prot-bar" class="macro-fill prot-fill" style="width:0%"></div></div>
+          <span class="macro-goal">Obj: 180g</span>
+        </div>
+        <div class="macro-card">
+          <div class="macro-top">
+            <span class="macro-name">Glucides</span>
+            <span id="carb-val" class="macro-val">0g</span>
+          </div>
+          <div class="macro-bar"><div id="carb-bar" class="macro-fill carb-fill" style="width:0%"></div></div>
+          <span class="macro-goal">Obj: 250g</span>
+        </div>
+        <div class="macro-card">
+          <div class="macro-top">
+            <span class="macro-name">Lipides</span>
+            <span id="fat-val" class="macro-val">0g</span>
+          </div>
+          <div class="macro-bar"><div id="fat-bar" class="macro-fill fat-fill" style="width:0%"></div></div>
+          <span class="macro-goal">Obj: 70g</span>
+        </div>
+        <div class="macro-card">
+          <div class="macro-top">
+            <span class="macro-name">Eau</span>
+            <span id="water-val" class="macro-val">0L</span>
+          </div>
+          <div class="macro-bar"><div id="water-bar" class="macro-fill water-fill" style="width:0%"></div></div>
+          <span class="macro-goal">Obj: 3L</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Food -->
+    <div class="card add-card">
+      <h3 class="card-title">+ AJOUTER UN ALIMENT</h3>
+      <div class="food-form">
+        <input type="text" id="food-name" placeholder="Nom de l'aliment" class="arise-input" />
+        <div class="food-inputs-row">
+          <input type="number" id="food-kcal" placeholder="kcal" class="arise-input small" min="0" />
+          <input type="number" id="food-prot" placeholder="Prot (g)" class="arise-input small" min="0" />
+          <input type="number" id="food-carb" placeholder="Gluc (g)" class="arise-input small" min="0" />
+          <input type="number" id="food-fat" placeholder="Lip (g)" class="arise-input small" min="0" />
+          <input type="number" id="food-water" placeholder="Eau (ml)" class="arise-input small" min="0" />
+        </div>
+        <button onclick="addFood()" class="btn-primary">AJOUTER</button>
+      </div>
+    </div>
+
+    <!-- Food Log -->
+    <div class="card">
+      <h3 class="card-title">JOURNAL DU JOUR</h3>
+      <div id="food-log" class="food-log"></div>
+    </div>
+  </section>
+
+  <!-- ===== FITNESS ===== -->
+  <section id="section-fitness" class="section">
+    <div class="section-header">
+      <h2 class="section-title">FITNESS</h2>
+      <p class="section-sub">PPL + Arnold Split · 6 séances/semaine</p>
+    </div>
+
+    <!-- Weekly Calendar -->
+    <div class="card">
+      <h3 class="card-title">SEMAINE EN COURS</h3>
+      <div class="week-calendar" id="week-calendar"></div>
+    </div>
+
+    <!-- Split Cards -->
+    <div class="split-grid" id="split-grid"></div>
+
+    <!-- PR Tracker -->
+    <div class="card">
+      <h3 class="card-title">⚡ PERSONAL RECORDS</h3>
+      <div class="pr-form">
+        <input type="text" id="pr-exercise" placeholder="Exercice (ex: Bench Press)" class="arise-input" />
+        <input type="number" id="pr-weight" placeholder="Poids (kg)" class="arise-input small" />
+        <input type="number" id="pr-reps" placeholder="Reps" class="arise-input small" />
+        <button onclick="addPR()" class="btn-primary">NOUVEAU PR</button>
+      </div>
+      <div id="pr-list" class="pr-list"></div>
+    </div>
+  </section>
+
+  <!-- ===== STUDY / POMODORO ===== -->
+  <section id="section-study" class="section">
+    <div class="section-header">
+      <h2 class="section-title">ÉTUDE</h2>
+      <p class="section-sub">Focus. Répétition. Maîtrise.</p>
+    </div>
+
+    <!-- Pomodoro Timer -->
+    <div class="card pomodoro-card">
+      <div class="pomo-circle-wrap">
+        <svg class="pomo-svg" viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="100" class="pomo-ring-bg"/>
+          <circle cx="110" cy="110" r="100" class="pomo-ring-fill" id="pomo-ring" style="stroke-dasharray:628 628"/>
+        </svg>
+        <div class="pomo-inner">
+          <span id="pomo-mode-label" class="pomo-mode">FOCUS</span>
+          <span id="pomo-time" class="pomo-time">25:00</span>
+          <span id="pomo-session-count" class="pomo-sessions">Session 1</span>
+        </div>
+      </div>
+      <div class="pomo-controls">
+        <button onclick="pomoPause()" class="btn-secondary" id="pomo-start-btn">▶ START</button>
+        <button onclick="pomoReset()" class="btn-ghost">↺ RESET</button>
+      </div>
+      <div class="pomo-config">
+        <label class="config-label">Focus <input type="number" id="pomo-focus-min" value="25" min="1" max="60" class="arise-input tiny" onchange="pomoReset()"/>min</label>
+        <label class="config-label">Break <input type="number" id="pomo-break-min" value="5" min="1" max="30" class="arise-input tiny" onchange="pomoReset()"/>min</label>
+      </div>
+    </div>
+
+    <!-- Study Stats -->
+    <div class="quick-grid">
+      <div class="quick-card">
+        <span class="quick-icon">⏱</span>
+        <span id="study-time-today" class="quick-value">0 min</span>
+        <span class="quick-label">Temps étudié</span>
+      </div>
+      <div class="quick-card">
+        <span class="quick-icon">🎯</span>
+        <span id="study-sessions-today" class="quick-value">0</span>
+        <span class="quick-label">Sessions</span>
+      </div>
+      <div class="quick-card">
+        <span class="quick-icon">⚡</span>
+        <span id="study-xp-today" class="quick-value">0 XP</span>
+        <span class="quick-label">XP gagnée</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUESTS ===== -->
+  <section id="section-quests" class="section">
+    <div class="section-header">
+      <h2 class="section-title">QUÊTES</h2>
+      <p class="section-sub">Chaque objectif est une bataille. Bats-les tous.</p>
+    </div>
+
+    <!-- Add Quest -->
+    <div class="card add-card">
+      <h3 class="card-title">+ NOUVELLE QUÊTE</h3>
+      <div class="quest-form">
+        <input type="text" id="quest-title" placeholder="Titre de la quête" class="arise-input" />
+        <input type="text" id="quest-desc" placeholder="Description" class="arise-input" />
+        <div class="quest-form-row">
+          <select id="quest-type" class="arise-select">
+            <option value="daily">Quotidienne</option>
+            <option value="important">Importante</option>
+            <option value="boss">Boss Fight</option>
+          </select>
+          <select id="quest-diff" class="arise-select">
+            <option value="easy">Facile</option>
+            <option value="medium">Moyen</option>
+            <option value="hard">Difficile</option>
+            <option value="legendary">Légendaire</option>
+          </select>
+          <input type="date" id="quest-deadline" class="arise-input small" />
+          <input type="number" id="quest-xp" placeholder="XP" class="arise-input tiny" value="50" min="10" />
+        </div>
+        <button onclick="addQuest()" class="btn-primary">CRÉER LA QUÊTE</button>
+      </div>
+    </div>
+
+    <!-- Quest Tabs -->
+    <div class="quest-tabs">
+      <button class="quest-tab active" onclick="filterQuests('all', this)">TOUTES</button>
+      <button class="quest-tab" onclick="filterQuests('daily', this)">QUOTIDIENNES</button>
+      <button class="quest-tab" onclick="filterQuests('important', this)">IMPORTANTES</button>
+      <button class="quest-tab" onclick="filterQuests('boss', this)">BOSS FIGHTS</button>
+    </div>
+
+    <div id="quests-list" class="quests-list"></div>
+  </section>
+
+  <!-- ===== STATS ===== -->
+  <section id="section-stats" class="section">
+    <div class="section-header">
+      <h2 class="section-title">STATISTIQUES</h2>
+      <p class="section-sub">Analyse ta progression. Identifie tes failles.</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="card chart-card">
+        <h3 class="card-title">CALORIES (7 jours)</h3>
+        <canvas id="chart-calories"></canvas>
+      </div>
+      <div class="card chart-card">
+        <h3 class="card-title">PROTÉINES (7 jours)</h3>
+        <canvas id="chart-protein"></canvas>
+      </div>
+      <div class="card chart-card">
+        <h3 class="card-title">TEMPS D'ÉTUDE (7 jours)</h3>
+        <canvas id="chart-study"></canvas>
+      </div>
+      <div class="card chart-card">
+        <h3 class="card-title">XP PROGRESSION</h3>
+        <canvas id="chart-xp"></canvas>
+      </div>
+    </div>
+
+    <!-- Discipline Heatmap -->
+    <div class="card">
+      <h3 class="card-title">HEATMAP DISCIPLINE — 30 JOURS</h3>
+      <div id="heatmap" class="heatmap"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ========== TOAST NOTIFICATION ========== -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
